@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能体时代的算力革命 · GTC2026 Taipei</title>
+<style>
+:root{
+  --paper:#fafaf8;
+  --ink:#0a0a0a;
+  --grey-1:#f0f0ee;
+  --grey-2:#d4d4d2;
+  --grey-3:#737373;
+  --accent:#002FA7;
+  --accent-on:#ffffff;
+  --stage-bg:#0a0a0a;
+  --slide-bg:#fafaf8;
+  --sans:"Aptos Display","Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",Arial,sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono","Consolas","SF Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--paper)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+.canvas-card{position:absolute;inset:0;padding:64px 96px 72px;display:grid;grid-template-rows:auto 1fr auto;gap:42px;background:var(--paper)}
+.slide.dark .canvas-card{background:var(--ink);color:var(--paper)}
+.slide.accent .canvas-card{background:var(--accent);color:var(--accent-on)}
+.chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-3)}
+.slide.dark .chrome,.slide.accent .chrome{color:rgba(255,255,255,.72)}
+.chrome strong{font-weight:600;color:currentColor}
+.progress{position:absolute;left:96px;right:96px;bottom:42px;height:2px;background:rgba(115,115,115,.22)}
+.progress span{display:block;height:100%;background:var(--accent);transform-origin:left center;transition:transform .5s ease}
+.slide.accent .progress span{background:var(--accent-on)}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-3)}
+.slide.dark .foot,.slide.accent .foot{color:rgba(255,255,255,.62)}
+.kicker{font-family:var(--mono);font-size:18px;letter-spacing:.22em;text-transform:uppercase;color:var(--grey-3);font-weight:600}
+.slide.dark .kicker{color:rgba(255,255,255,.66)}
+.slide.accent .kicker{color:rgba(255,255,255,.78)}
+.h-hero{font-size:150px;line-height:.96;letter-spacing:-.06em;font-weight:200;margin:0}
+.h-xl{font-size:112px;line-height:1.02;letter-spacing:-.05em;font-weight:200;margin:0}
+.h-md{font-size:54px;line-height:1.16;letter-spacing:-.035em;font-weight:300;margin:0}
+.lead{font-size:32px;line-height:1.42;font-weight:400;letter-spacing:-.015em;margin:0;color:#2b2b2b}
+.slide.dark .lead,.slide.accent .lead{color:rgba(255,255,255,.82)}
+.body{font-size:25px;line-height:1.45;color:#2d2d2d;margin:0}
+.body.sm{font-size:22px;line-height:1.5;color:#444}
+.slide.dark .body,.slide.dark .body.sm{color:rgba(255,255,255,.78)}
+.accent-text{color:var(--accent)}
+.slide.accent .accent-text{color:var(--accent-on)}
+.grid-16{display:grid;grid-template-columns:repeat(16,1fr);gap:16px}
+.grid-12{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-9{grid-column:span 9}.span-12{grid-column:span 12}
+.card{border-top:2px solid var(--ink);padding-top:20px;min-height:160px}
+.card.grey{background:var(--grey-1);border-top:0;padding:28px}
+.card.ink{background:var(--ink);color:var(--paper);border-top:0;padding:32px}
+.card.blue{background:var(--accent);color:var(--accent-on);border-top:0;padding:32px}
+.num{font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--grey-3);margin-bottom:22px}
+.card.ink .num,.card.blue .num{color:rgba(255,255,255,.62)}
+.card-title{font-size:34px;line-height:1.12;font-weight:400;letter-spacing:-.02em;margin:0 0 18px}
+.card p{font-size:22px;line-height:1.45;margin:0;color:inherit;opacity:.82}
+.mega{font-family:var(--sans);font-size:168px;line-height:.86;letter-spacing:-.075em;font-weight:200;margin:0}
+.mega small{font-size:.28em;letter-spacing:-.02em;font-weight:400;margin-left:10px}
+.hair{height:1px;background:var(--grey-2);width:100%}
+.split{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:stretch}
+.statement{display:flex;flex-direction:column;justify-content:center;gap:34px}
+.right-stack{display:grid;grid-template-rows:1fr 1fr;gap:18px}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;border-top:2px solid var(--ink);border-left:1px solid var(--grey-2)}
+.matrix>div{padding:28px;border-right:1px solid var(--grey-2);border-bottom:1px solid var(--grey-2);min-height:192px}
+.matrix b{display:block;font-size:26px;font-weight:500;margin-bottom:14px}
+.matrix p{font-size:20px;line-height:1.42;margin:0;color:#444}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:start;margin-top:32px;border-top:2px solid var(--ink)}
+.tl{position:relative;padding:34px 22px 0 0;min-height:300px}
+.tl::before{content:"";position:absolute;top:-8px;left:0;width:16px;height:16px;background:var(--accent)}
+.tl h3{font-size:34px;line-height:1.05;margin:0 0 24px;font-weight:300;letter-spacing:-.03em}
+.tl p{font-size:20px;line-height:1.43;margin:0;color:#444}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:end;height:420px;margin-top:42px}
+.bar{background:var(--grey-1);position:relative;display:flex;align-items:end;overflow:hidden}
+.bar span{display:block;width:100%;background:var(--accent)}
+.bar label{position:absolute;left:18px;top:18px;font-family:var(--mono);font-size:17px;letter-spacing:.1em;color:#555;text-transform:uppercase}
+.bar b{position:absolute;left:18px;bottom:20px;font-size:38px;font-weight:300;letter-spacing:-.04em}
+.loop{position:relative;height:520px}
+.loop svg{position:absolute;inset:0;width:100%;height:100%}
+.loop-card{position:absolute;width:310px;min-height:126px;background:var(--paper);border-top:2px solid var(--ink);padding:20px}
+.loop-card b{display:block;font-size:28px;font-weight:400;margin-bottom:10px}
+.loop-card p{font-size:18px;line-height:1.35;margin:0;color:#444}
+.dot-mat{position:absolute;right:96px;top:118px;width:480px;height:360px;background-image:radial-gradient(var(--ink) 1.4px,transparent 1.4px);background-size:18px 18px;opacity:.12}
+.slide.dark .dot-mat,.slide.accent .dot-mat{background-image:radial-gradient(#fff 1.4px,transparent 1.4px);opacity:.16}
+.big-index{font-family:var(--mono);font-size:22px;letter-spacing:.16em;color:var(--accent);font-weight:600}
+.quote{font-size:72px;line-height:1.08;letter-spacing:-.045em;font-weight:200;margin:0}
+.note{font-family:var(--mono);font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-3);line-height:1.5}
+[data-anim]{opacity:0;transform:translateY(28px);transition:opacity .56s cubic-bezier(0,0,.3,1),transform .56s cubic-bezier(0,0,.3,1)}
+.active [data-anim]{opacity:1;transform:translateY(0)}
+.active [data-anim]:nth-child(2){transition-delay:.08s}
+.active [data-anim]:nth-child(3){transition-delay:.16s}
+.active [data-anim]:nth-child(4){transition-delay:.24s}
+.nav{display:flex;gap:10px;align-items:center;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);padding:10px 16px;color:white;font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.nav button{border:0;background:transparent;color:white;font:inherit;cursor:pointer;padding:4px 8px}
+.nav .count{opacity:.7;min-width:72px;text-align:center}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="stage">
+
+<section class="slide accent active">
+  <div class="canvas-card">
+    <div class="chrome"><span>GTC Taipei · 2026</span><span>Agentic AI / AI Factory</span></div>
+    <div class="dot-mat"></div>
+    <div class="statement" style="max-width:1320px">
+      <div class="kicker" data-anim>TECH BRIEFING</div>
+      <h1 class="h-hero" data-anim>智能体时代<br>算力变成<br><em style="font-weight:300;font-style:italic">生产线</em></h1>
+      <p class="lead" data-anim style="max-width:760px">基于黄仁勋 GTC2026 台北主题演讲整理。重点不在“又一代芯片”，而在 AI 工作负载、数据中心、PC 和机器人的同一次迁移。</p>
+    </div>
+    <div class="foot"><span>NVIDIA / COMPUTEX CONTEXT</span><span>01 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>01 · FRAME</span><span>From model to agent</span></div>
+    <div class="split">
+      <div class="statement">
+        <div class="kicker" data-anim>核心判断</div>
+        <h2 class="h-xl" data-anim>工作负载<br>换了。</h2>
+        <p class="lead" data-anim>过去是模型回答问题。现在是智能体接收意图，观察环境，调用工具，管理记忆，再把任务做完。</p>
+      </div>
+      <div class="right-stack" data-anim>
+        <div class="card blue"><div class="num">OLD</div><h3 class="card-title">生成式模型</h3><p>提示词进入模型，输出文本、图像、代码。核心指标是模型能力和推理成本。</p></div>
+        <div class="card ink"><div class="num">NEW</div><h3 class="card-title">智能体系统</h3><p>模型、记忆、工具、运行时和权限系统连在一起。核心指标变成任务吞吐。</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>one idea: AI starts doing work</span><span>02 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>02 · DEFINITION</span><span>Agent architecture</span></div>
+    <div>
+      <div class="kicker" data-anim>智能体不是聊天框</div>
+      <h2 class="h-xl" data-anim style="max-width:1280px">它更像一套新的应用结构。</h2>
+    </div>
+    <div class="loop" data-anim>
+      <svg viewBox="0 0 1200 520" fill="none" aria-hidden="true">
+        <path d="M190 260C190 110 1010 110 1010 260C1010 410 190 410 190 260Z" stroke="#002FA7" stroke-width="3"/>
+        <path d="M600 88L640 118L600 148" stroke="#002FA7" stroke-width="3"/>
+        <path d="M600 432L560 402L600 372" stroke="#002FA7" stroke-width="3"/>
+      </svg>
+      <div class="loop-card" style="left:70px;top:190px"><b>输入意图</b><p>用户不再一步步点击，而是描述目标、限制和偏好。</p></div>
+      <div class="loop-card" style="left:430px;top:34px"><b>模型思考</b><p>理解上下文，推理，规划，决定下一步。</p></div>
+      <div class="loop-card blue" style="left:820px;top:190px"><b>调用工具</b><p>浏览器、数据库、CAD、仿真器、企业系统。</p></div>
+      <div class="loop-card" style="left:430px;top:354px"><b>记忆与运行时</b><p>短期工作记忆、长期记忆、权限、安全和沙箱。</p></div>
+    </div>
+    <div class="foot"><span>model + memory + tools + runtime</span><span>03 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>03 · PROOF</span><span>Software productivity</span></div>
+    <div>
+      <div class="kicker" data-anim>最早显现的地方：代码</div>
+      <h2 class="h-xl" data-anim>软件生产率<br>先变斜率。</h2>
+    </div>
+    <div class="grid-12" data-anim>
+      <div class="span-4 card grey"><div class="mega">3-4<small>千万</small></div><p class="body sm">全球专业软件开发者数量级。</p></div>
+      <div class="span-4 card blue"><div class="mega">3<small>倍</small></div><p class="body sm">2026 年初 GitHub 提交量相较此前趋势几乎翻三倍。</p></div>
+      <div class="span-4 card grey"><div class="mega">9<small>万亿</small></div><p class="body sm">同样 3 万亿美元薪资成本，对应更高产出想象。</p></div>
+    </div>
+    <div class="note" data-anim>这里的关键不是“程序员消失”，而是会用智能体的人把产出放大。</div>
+    <div class="foot"><span>Source: speech transcript, GitHub commits cited</span><span>04 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="canvas-card">
+    <div class="chrome"><span>04 · ECONOMICS</span><span>Token as output</span></div>
+    <div class="dot-mat"></div>
+    <div class="statement" style="max-width:1450px">
+      <div class="kicker" data-anim>算力经济学</div>
+      <p class="quote" data-anim>数据中心不再只是机房。它开始像工厂一样，把电力、芯片、网络和模型转成智能输出。</p>
+    </div>
+    <div class="grid-12" data-anim>
+      <div class="span-4 card" style="border-color:#fff"><h3 class="card-title">Token 是产成品</h3><p>每个生成的 Token 都可以被计量、定价和优化。</p></div>
+      <div class="span-4 card" style="border-color:#fff"><h3 class="card-title">瓦特是产能</h3><p>电力固定时，单位瓦特吞吐量就是收入弹性。</p></div>
+      <div class="span-4 card blue"><h3 class="card-title">架构决定利润</h3><p>便宜芯片如果拉低吞吐，未必便宜。</p></div>
+    </div>
+    <div class="foot"><span>compute = revenue / compute = profit</span><span>05 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>05 · INFRA</span><span>AI factory</span></div>
+    <div>
+      <div class="kicker" data-anim>AI 工厂不是采购清单</div>
+      <h2 class="h-xl" data-anim>它是巨型资产<br>现金流工程。</h2>
+    </div>
+    <div class="bars" data-anim>
+      <div class="bar"><span style="height:42%"></span><label>chip price</label><b>单价</b></div>
+      <div class="bar"><span style="height:58%"></span><label>uptime</label><b>可靠性</b></div>
+      <div class="bar"><span style="height:74%"></span><label>lifetime</label><b>寿命</b></div>
+      <div class="bar"><span style="height:96%"></span><label>watt/token</label><b>吞吐</b></div>
+    </div>
+    <p class="lead" data-anim>千兆瓦级项目起步就是 200 亿到 300 亿美元。真正要比较的是上线速度、吞吐、弹性、可靠性和有效寿命。</p>
+    <div class="foot"><span>unit watt throughput matters</span><span>06 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>06 · TAIWAN</span><span>Supply chain as substrate</span></div>
+    <div class="split">
+      <div>
+        <div class="kicker" data-anim>台北不是背景</div>
+        <h2 class="h-xl" data-anim>台湾是 AI 工厂<br>真正的底座。</h2>
+      </div>
+      <p class="lead" data-anim>从 TSMC、先进封装、HBM，到整机、液冷、网络和数据中心部署，NVIDIA 的叙事把台湾供应链放进同一条因果链：实用 AI 到来，Token 有利润，工厂扩产，供应链被拉满。</p>
+    </div>
+    <div class="matrix" data-anim>
+      <div><b>TSMC</b><p>3 纳米工艺、CoWoS-R、CoWoS-L，是先进计算板的起点。</p></div>
+      <div><b>HBM</b><p>Micron、SK Hynix、Samsung 进入同一套系统叙事。</p></div>
+      <div><b>ODM / OEM</b><p>Foxconn、Quanta、Dell 等支撑机架和终端形态。</p></div>
+      <div><b>Liquid Cooling</b><p>液冷、电力、机架结构决定工厂部署密度。</p></div>
+      <div><b>Network</b><p>NVLink、Spectrum-X、以太网光学连接规模化系统。</p></div>
+      <div><b>150+</b><p>台湾供应链合作伙伴共同托起 Vera Rubin 系统。</p></div>
+    </div>
+    <div class="foot"><span>from supply chain to AI factories</span><span>07 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>07 · SYSTEM</span><span>Vera Rubin</span></div>
+    <div>
+      <div class="kicker" data-anim>不是更快的 GPU</div>
+      <h2 class="h-xl" data-anim>Vera Rubin 是为<br>智能体循环设计的系统。</h2>
+    </div>
+    <div class="timeline" data-anim>
+      <div class="tl"><h3>Hopper</h3><p>面向预训练。大模型训练成为主战场。</p></div>
+      <div class="tl"><h3>Grace Blackwell</h3><p>面向推理。低延迟、高吞吐和成本控制变难。</p></div>
+      <div class="tl"><h3>Vera Rubin</h3><p>面向智能体。推理、记忆、工具调用和任务执行叠在一起。</p></div>
+      <div class="tl"><h3>Bluefield / CX9</h3><p>安全、存储、网络进入同一套机架级设计。</p></div>
+      <div class="tl"><h3>AI Factory</h3><p>单芯片跑分退后，系统吞吐经济走到前台。</p></div>
+    </div>
+    <div class="foot"><span>agent loop: observe / reason / plan / act</span><span>08 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>08 · CPU</span><span>Vera as conductor</span></div>
+    <div class="split">
+      <div class="statement">
+        <div class="kicker" data-anim>CPU 重新变重要</div>
+        <h2 class="h-xl" data-anim>智能体<br>不耐烦。</h2>
+        <p class="lead" data-anim>它不按秒工作。它在纳秒级等待数据库、工具、沙箱代码和记忆系统返回。</p>
+      </div>
+      <div class="grid-12" data-anim>
+        <div class="span-6 card grey"><div class="num">01</div><h3 class="card-title">单线程性能</h3><p>让工具调用和 Python 运行时少等一步。</p></div>
+        <div class="span-6 card grey"><div class="num">02</div><h3 class="card-title">每核心带宽</h3><p>让数据及时到达，不让高速核心空转。</p></div>
+        <div class="span-6 card grey"><div class="num">03</div><h3 class="card-title">总带宽</h3><p>CPU、GPU、存储和网络之间快速传输。</p></div>
+        <div class="span-6 card blue"><div class="num">04</div><h3 class="card-title">能效</h3><p>别把本该生成 Token 的电力浪费在等待上。</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>CPU conducts / GPU performs</span><span>09 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>09 · ENTERPRISE</span><span>Agent toolkit</span></div>
+    <div>
+      <div class="kicker" data-anim>企业智能体的四件套</div>
+      <h2 class="h-xl" data-anim>不是买模型，<br>是搭操作系统。</h2>
+    </div>
+    <div class="matrix" data-anim>
+      <div><b>Model</b><p>Nemotron 3 Ultra：开源、快、便宜，可被企业微调。</p></div>
+      <div><b>Harness</b><p>编排模型、子智能体、任务循环和工具调用。</p></div>
+      <div><b>Tools</b><p>CUDA-X、Cadence、数据库、浏览器和企业软件。</p></div>
+      <div><b>Runtime</b><p>OpenShell 处理安全、权限、身份、隐私和沙箱。</p></div>
+      <div><b>Workflow</b><p>Cadence 设计验证智能体把数周周期压缩到数小时。</p></div>
+      <div><b>Market</b><p>企业软件不会自然消失，它会被智能体更频繁调用。</p></div>
+    </div>
+    <div class="foot"><span>every company becomes an agent company</span><span>10 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>10 · PC</span><span>RTX Spark</span></div>
+    <div class="split">
+      <div>
+        <div class="kicker" data-anim>PC 的下一次定义</div>
+        <h2 class="h-xl" data-anim>从点击工具<br>到本地智能体。</h2>
+      </div>
+      <div class="card blue" data-anim>
+        <div class="mega">40<small>年</small></div>
+        <p class="body">Windows 95 让 PC 个人化。RTX Spark 想让 PC 变成个人 AI 节点。</p>
+      </div>
+    </div>
+    <div class="grid-12" data-anim>
+      <div class="span-4 card"><h3 class="card-title">本地运行</h3><p>智能体可在个人设备上长时间运行，不必每一步都回云端。</p></div>
+      <div class="span-4 card"><h3 class="card-title">工具协作</h3><p>建模、设计、文件整理、研究和家庭设备都可接入。</p></div>
+      <div class="span-4 card"><h3 class="card-title">新硬件品类</h3><p>10 年后的 PC，可能和今天“只打电话的手机”一样陌生。</p></div>
+    </div>
+    <div class="foot"><span>personal AI computer</span><span>11 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>11 · PHYSICAL AI</span><span>Cosmos 3 / Groot</span></div>
+    <div>
+      <div class="kicker" data-anim>数字智能体进入物理世界</div>
+      <h2 class="h-xl" data-anim>机器人缺的<br>不是口才，是数据。</h2>
+    </div>
+    <div class="grid-12" data-anim>
+      <div class="span-4 card grey"><div class="num">DATA</div><h3 class="card-title">第一人称视角</h3><p>语言模型有互联网文本，机器人需要从自身视角理解动作和环境。</p></div>
+      <div class="span-4 card blue"><div class="num">COSMOS 3</div><h3 class="card-title">计算即数据</h3><p>用仿真和世界模型生成可训练的物理场景。</p></div>
+      <div class="span-4 card grey"><div class="num">GROOT</div><h3 class="card-title">参考平台</h3><p>把模型、仿真、数据生成、运行时和机器人硬件打包给研究者。</p></div>
+    </div>
+    <p class="lead" data-anim>同一套范式会复制到汽车、工厂、卫星、基站和人形机器人：模型 + 工具 + 运行时，只是身体换了。</p>
+    <div class="foot"><span>physical AI: computation becomes data</span><span>12 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="canvas-card">
+    <div class="chrome"><span>12 · INVESTMENT MAP</span><span>What to track</span></div>
+    <div>
+      <div class="kicker" data-anim>研究视角</div>
+      <h2 class="h-xl" data-anim>AI 主线从模型榜单<br>扩展到基础设施。</h2>
+    </div>
+    <div class="matrix" data-anim>
+      <div><b>单位瓦特 Token</b><p>电力约束下最硬的经济指标。</p></div>
+      <div><b>液冷与电力</b><p>决定 AI 工厂的部署密度和资本效率。</p></div>
+      <div><b>先进封装 / HBM</b><p>Vera Rubin 这类系统的供应链瓶颈。</p></div>
+      <div><b>网络与存储</b><p>智能体循环让数据移动变成核心负载。</p></div>
+      <div><b>企业运行时</b><p>OpenShell 这类安全层可能成为新入口。</p></div>
+      <div><b>物理 AI 数据</b><p>仿真、世界模型、机器人平台是下一段外延。</p></div>
+    </div>
+    <div class="foot"><span>not just model capability</span><span>13 / 14</span></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="canvas-card">
+    <div class="chrome"><span>13 · CLOSING</span><span>Fact / inference</span></div>
+    <div class="split">
+      <div class="statement">
+        <div class="kicker" data-anim>最后一层判断</div>
+        <h2 class="h-xl" data-anim>事实是全栈铺开。<br>推断是现金流兑现。</h2>
+      </div>
+      <div class="right-stack" data-anim>
+        <div class="card" style="border-color:#fff"><div class="num">FACT</div><h3 class="card-title">NVIDIA 在铺全栈</h3><p>GPU、CPU、网络、存储、模型、运行时、PC 和机器人平台都放进同一个故事。</p></div>
+        <div class="card blue"><div class="num">INFERENCE</div><h3 class="card-title">全栈会不会变成持续现金流</h3><p>取决于 Token 需求、AI 工厂资本开支、企业智能体和物理 AI 的落地速度。</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>keep the two layers separate</span><span>14 / 14</span></div>
+  </div>
+</section>
+
+</main>
+</div>
+<div class="deck-controls">
+  <div class="nav">
+    <button id="prev">←</button>
+    <span class="count" id="count">01 / 14</span>
+    <button id="next">→</button>
+    <span style="opacity:.5">B 静态</span>
+  </div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const count=document.getElementById('count');
+let index=0;
+function fit(){
+  const sx=innerWidth/1920, sy=innerHeight/1080, s=Math.min(sx,sy);
+  const x=(innerWidth-1920*s)/2, y=(innerHeight-1080*s)/2;
+  stage.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+}
+function go(i){
+  index=(i+slides.length)%slides.length;
+  slides.forEach((s,n)=>s.classList.toggle('active',n===index));
+  count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  document.querySelectorAll('.progress span').forEach(el=>el.style.transform=`scaleX(${(index+1)/slides.length})`);
+}
+document.querySelectorAll('.canvas-card').forEach(card=>{
+  const p=document.createElement('div');
+  p.className='progress';
+  p.innerHTML='<span></span>';
+  card.appendChild(p);
+});
+document.getElementById('prev').onclick=()=>go(index-1);
+document.getElementById('next').onclick=()=>go(index+1);
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(index+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(index-1)}
+  if(e.key.toLowerCase()==='b') document.body.classList.toggle('low-power');
+});
+addEventListener('resize',fit);
+fit();go(0);
+</script>
+</body>
+</html>
